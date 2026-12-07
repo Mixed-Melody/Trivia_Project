@@ -3,13 +3,16 @@ import global_functions as gf
 from storage import load_questions,load_players,save_players,save_quiz_history, load_quiz_history
 import quiz as q
 
+# region SELECTION HELPERS
+
 def display_options(options, prompt):
     print()  # New line before displaying options
-    for row in range(4):
+    for row in range((len(options) + 3) // 4): # Calculate how many rows we need for four options per row
         for col in range(4):
-            index = col *4 + row
+            index = row * 4 + col # Get the index of the option in this row and column
             if index < len(options):
-                print(f"{f'{index + 1}. {options[index]}':<25}", end="") # inner f-string formats the option number and name the outer f-string formats the entire string to be left-aligned with a width of 25 characters
+                option_text = f"{index + 1}. {options[index]}"
+                print(f"{option_text:<25}", end="") # Left-align the option in a 25-character column
         print()  # New line after each row
     
     print(f"Choose a {prompt} (1 - {len(options)}): ") # Print the range of valid category choices
@@ -17,27 +20,24 @@ def display_options(options, prompt):
     print()# New line after displaying options
 
 def choose_options(options, prompt):
-
     display_options(options, prompt) # Display the options to the user
-
-    while True: # Start a loop to repeatedly prompt the user for a valid option choice
-        try:
-            choice = int(input("Enter your choice: ")) # Get the user's choice as an integer
-            if 1 <= choice <= len(options): # Check if the choice is within the valid range
-                return options[choice - 1] # Return the selected option (adjusting for zero-based index)
-            else:
-                print(f"Invalid selection. Please choose a valid {prompt}.\n") # Print an error message for invalid selection
-        except ValueError:
-            print("Invalid input. Please enter a number.\n") # Print an error message for non-integer input      
+    choice = gf.get_valid_int("Enter your choice: ", 1, len(options)) # Get a valid option number
+    return options[choice - 1] # Return the selected option
 
 def choose_number_of_questions(count):
     print(f"There are {count} questions available. How many would you like to answer? (1 - {count})\n") # Prompt the user for the number of questions to answer
     choice = gf.get_valid_int("Enter your choice: ", 1, count) # Get a valid integer input from the user within the specified range
     return choice # Return the user's choice
 
+# endregion
+
+# region PLAYER SELECTION
+
 def choose_player():
     gf.typewriter_print("\nPlease select a player or create a new one...")
     players = load_players()
+    if players is None:
+        return None # Stop if the player file could not be loaded
     options = [] 
     for player in players:
         options.append(f"{player.name} ({player.player_id})") # Create a list of player names and IDs for selection
@@ -51,24 +51,32 @@ def choose_player():
 
 def create_new_player():
 
-    new_player_name = ""
-    while new_player_name == "": # Check if the entered name is empty or contains only whitespace
-        new_player_name = input("\nEnter the name for the new player: ").strip() # Prompt the user for the new player's name and remove leading/trailing whitespace
-        if new_player_name == "": # Check if the entered name is still empty after stripping whitespace
-            print("Player name cannot be empty. Please enter a valid name.\n") # Print an error message for empty name
+    new_player_name = gf.get_valid_str("\nEnter the name for the new player: ") # Get a nonblank player name
     players = load_players() # Load the existing players from storage
+    if players is None:
+        return None # Stop if the player file could not be loaded
     next_id = len(players) + 1 # Generate a new player ID based on the number of existing players
 
     while True:
         new_player_id = f"P{next_id:03d}" # Generate a new player ID based on the number of existing players
-        if any(player.player_id == new_player_id for player in players): # Check if the generated ID already exists
+        duplicate = False
+        for player in players:
+            if player.player_id == new_player_id:
+                duplicate = True
+                break
+        if duplicate: # Check if the generated ID already exists
             next_id += 1 # Increment the ID if it already exists
         else:
             break # Exit the loop if a unique ID is found
     new_player = Player(new_player_id, new_player_name) # Create a new Player object
     players.append(new_player) # Add the new player to the list of players
-    save_players(players) # Save the updated list of players to storage
+    if not save_players(players):
+        return None # Do not start a quiz with an unsaved player
     return new_player # Return the newly created player
+
+# endregion
+
+# region QUIZ SELECTION
 
 def start_selection():
     gf.typewriter_print("Please make your quiz selections...")
@@ -90,10 +98,16 @@ def start_selection():
     selected_difficulty = choose_options(difficulties, "difficulty") # Prompt the user to select a difficulty
     filtered_questions = q.filter_questions(questions, selected_category, selected_difficulty) # Filter the questions based on the selected category and difficulty
     choose_number = choose_number_of_questions(len(filtered_questions)) # Prompt the user to select the number of questions to answer
-    return filtered_questions, choose_number,selected_category, selected_difficulty # Return the filtered questions and the number of questions to answer
+    return filtered_questions, choose_number,selected_category, selected_difficulty # Return the filtered questions, count, category and difficulty
+
+# endregion
+
+# region START QUIZ
 
 def start_quiz():
     player = choose_player() # Prompt the user to select or create a player
+    if player is None:
+        return
     selection =start_selection() # Start the selection process for category, difficulty, and number of questions
     if selection is None: # Check if the selection process was unsuccessful
         return # Exit the function if no selection was made
@@ -113,17 +127,24 @@ def start_quiz():
     if player.update_high_score(quiz_round.score):
         print("New high score achieved!") # Update the player's high score if applicable
         players = load_players() # Load the existing players from storage
-        for i, p in enumerate(players): # Iterate through the list of players to find the current player
-            if p.player_id == player.player_id: # Check if the player IDs match
-                players[i] = player # Update the player's information in the list
-                save_players(players) # Save the updated list of players to storage
-                break
+        if players is None:
+            print("Player data could not be loaded. High score not saved.")
         else:
-            print("Player not found in the list. High score not saved.") # Print an error message if the player is not found in the list
+            player_found = False
+            for i, p in enumerate(players): # Iterate through the list of players to find the current player
+                if p.player_id == player.player_id: # Check if the player IDs match
+                    players[i] = player # Update the player's information in the list
+                    save_players(players) # Save the updated list of players to storage
+                    player_found = True
+                    break
+            if not player_found:
+                print("Player not found in the list. High score not saved.") # Print an error message if the player is not found in the list
 
-    save_quiz_history(player, quiz_round.score, selected_category, selected_difficulty) # Save the quiz history entry to storage
+    save_quiz_history(player, quiz_round.score, selected_category, selected_difficulty, len(questions), quiz_round.category_results()) # Save the quiz results and category breakdown to storage
 
     quiz_round.show_summary() # Show the summary of the quiz round
     
     input("\nPress Enter to return to the main menu...")
     return # return to the main menu after the quiz is finished
+
+# endregion

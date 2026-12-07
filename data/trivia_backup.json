@@ -1,0 +1,187 @@
+{
+    "version": 1,
+    "questions": [
+        {
+            "id": "Q001",
+            "prompt": "What is the largest planet in our solar system?",
+            "choices": [
+                "Earth",
+                "Mars",
+                "Jupiter",
+                "Saturn"
+            ],
+            "correct_index": 2,
+            "category": "Science",
+            "difficulty": "Easy",
+            "explanation": "Jupiter is the largest planet in our solar system.",
+            "active": true
+        },
+        {
+            "id": "Q002",
+            "prompt": "Which programming language is named after a comedy group?",
+            "choices": [
+                "Java",
+                "Python",
+                "C++",
+                "Ruby"
+            ],
+            "correct_index": 1,
+            "category": "Technology",
+            "difficulty": "Medium",
+            "explanation": "Python was named after Monty Python.",
+            "active": true
+        },
+        {
+            "id": "Q003",
+            "prompt": "Which ocean is the largest on Earth?",
+            "choices": [
+                "Atlantic Ocean",
+                "Indian Ocean",
+                "Pacific Ocean",
+                "Arctic Ocean"
+            ],
+            "correct_index": 2,
+            "category": "Geography",
+            "difficulty": "Easy",
+            "explanation": "The Pacific Ocean is Earth's largest ocean.",
+            "active": true
+        },
+        {
+            "id": "Q004",
+            "prompt": "What gas do plants absorb during photosynthesis?",
+            "choices": [
+                "Oxygen",
+                "Carbon dioxide",
+                "Helium",
+                "Nitrogen"
+            ],
+            "correct_index": 1,
+            "category": "Science",
+            "difficulty": "Medium",
+            "explanation": "Plants use carbon dioxide during photosynthesis.",
+            "active": true
+        },
+        {
+            "id": "Q005",
+            "prompt": "What is the chemical symbol for tungsten?",
+            "choices": [
+                "T",
+                "W",
+                "Tu",
+                "Tg"
+            ],
+            "correct_index": 1,
+            "category": "Science",
+            "difficulty": "Hard",
+            "explanation": "Tungsten is represented by W.",
+            "active": true
+        },
+        {
+            "id": "Q006",
+            "prompt": "How many legs does an insect have?",
+            "choices": [
+                "Four",
+                "Six",
+                "Eight",
+                "Ten"
+            ],
+            "correct_index": 1,
+            "category": "Science",
+            "difficulty": "Easy",
+            "explanation": "Insects have six legs.",
+            "active": true
+        },
+        {
+            "id": "Q007",
+            "prompt": "What does CPU stand for?",
+            "choices": [
+                "Central processing unit",
+                "Computer power unit",
+                "Central program utility",
+                "Core processing user"
+            ],
+            "correct_index": 0,
+            "category": "Technology",
+            "difficulty": "Easy",
+            "explanation": "The CPU executes instructions.",
+            "active": true
+        },
+        {
+            "id": "Q008",
+            "prompt": "Which data format uses key-value pairs and arrays?",
+            "choices": [
+                "JPEG",
+                "WAV",
+                "JSON",
+                "MP3"
+            ],
+            "correct_index": 2,
+            "category": "Technology",
+            "difficulty": "Medium",
+            "explanation": "JSON represents structured data.",
+            "active": true
+        },
+        {
+            "id": "Q009",
+            "prompt": "Which number is binary 1010 in decimal?",
+            "choices": [
+                "8",
+                "9",
+                "10",
+                "12"
+            ],
+            "correct_index": 2,
+            "category": "Technology",
+            "difficulty": "Hard",
+            "explanation": "Binary 1010 is 8 + 2.",
+            "active": true
+        },
+        {
+            "id": "Q010",
+            "prompt": "Which continent contains Brazil?",
+            "choices": [
+                "Europe",
+                "South America",
+                "Asia",
+                "Africa"
+            ],
+            "correct_index": 1,
+            "category": "Geography",
+            "difficulty": "Easy",
+            "explanation": "Brazil is in South America.",
+            "active": true
+        },
+        {
+            "id": "Q011",
+            "prompt": "What is the capital of Canada?",
+            "choices": [
+                "Toronto",
+                "Vancouver",
+                "Ottawa",
+                "Montreal"
+            ],
+            "correct_index": 2,
+            "category": "Geography",
+            "difficulty": "Medium",
+            "explanation": "Ottawa is Canada's capital.",
+            "active": true
+        },
+        {
+            "id": "Q012",
+            "prompt": "Which country contains the city of Samarkand?",
+            "choices": [
+                "Uzbekistan",
+                "Mongolia",
+                "Nepal",
+                "Georgia"
+            ],
+            "correct_index": 0,
+            "category": "Geography",
+            "difficulty": "Hard",
+            "explanation": "Samarkand is in Uzbekistan.",
+            "active": true
+        }
+    ],
+    "players": [],
+    "quiz_history": []
+}

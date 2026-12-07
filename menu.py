@@ -5,6 +5,8 @@ import game_logic as gl
 
 first_load = True  # Flag to indicate if it's the first time loading the menu
 
+# region MENU FUNCTIONS
+
 def show_menu():
     gf.typewriter_print("\n=== Main Menu ===")
     print("""
@@ -15,6 +17,7 @@ def show_menu():
     5. Settings
     6. About
     7. Exit
+    8. Manage Players
     """)
 
 def start_game():
@@ -25,6 +28,10 @@ def start_game():
 def exit_game():
     gf.typewriter_print("Thank you for playing! Goodbye!")
 
+# endregion
+
+# region MAIN MENU LOOP
+
 if first_load: # print a message the first time the menu is loaded
     gf.typewriter_print("=== Welcome to Dani's Trivia Game!!! ===")
     first_load = False  # Set the flag to False after the first load
@@ -32,13 +39,8 @@ if first_load: # print a message the first time the menu is loaded
 show_menu()
 
 while True:    
-    try:
-        choice = gf.get_valid_int("Enter your choice (1-7): ".strip(), 1, 7) # Prompt the user for their menu choice and validate the input
-        print()# Space for better readability
-
-    except ValueError:
-        print("Invalid input. Please enter integer between 1 and 7.") # Print an error message for non-integer input
-        continue
+    choice = gf.get_valid_int("Enter your choice (1-8): ", 1, 8) # Prompt the user for their menu choice and validate the input
+    print() # Space for better readability
 
     if choice == 1:
         start_game() # Call the function to start the quiz
@@ -55,5 +57,9 @@ while True:
     elif choice == 7:
         exit_game()
         break
+    elif choice == 8:
+        pages.display_manage_players() # Open the player management menu
 
     show_menu() # Show the menu again after handling the user's choice
+
+# endregion

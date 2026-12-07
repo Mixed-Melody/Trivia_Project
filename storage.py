@@ -1,15 +1,21 @@
 # JSON load/save functions
 import json # Import the json module for reading and writing JSON files
-from models import TriviaQuestion, Player # Import the TriviaQuestion class from the models module
+from models import TriviaQuestion, Player # Import the TriviaQuestion and Player classes from the models module
+
+# region DATA FILES
 
 DATA_FILE = "data/trivia.json" # Define a constant for the path to the JSON file where trivia questions are stored
 PLAYER_FILE = "data/players.json" # Define a constant for the path to the JSON file where player data is stored
 HISTORY_FILE = "data/quiz_history.json" # Define a constant for the path to the JSON file where quiz history is stored
 
+# endregion
+
+# region QUESTION STORAGE
+
 def load_questions():
 
     try:
-        with open(DATA_FILE, "r") as file: # Open the JSON file in read mode
+        with open(DATA_FILE, "r", encoding="utf-8") as file: # Open the JSON file in read mode
             data = json.load(file) # Load the JSON data from the file
             questions = [] # Initialize an empty list to store TriviaQuestion objects
 
@@ -24,15 +30,26 @@ def load_questions():
                 item["explanation"], # Set the question explanation
                 item["active"] # Set the question active status
             )
+            valid, message = question.is_valid() # Check the question before adding it to the list
+            if not valid:
+                raise ValueError(message)
+            for existing in questions:
+                if existing.question_id == question.question_id:
+                    raise ValueError("Duplicate question ID.")
             questions.append(question) # Add the TriviaQuestion object to the list
         return questions # Return the list of TriviaQuestion objects
 
-    except (OSError, json.JSONDecodeError) as error: # catch FileNotFoundError and JSONDecodeError to handle file reading issues
-        print(f"\nError reading trivia file: {error}") # Print an error message
-        return [] # Return an empty list if the JSON file is not found
-    
+    except FileNotFoundError:
+        if save_questions([]):
+            return []
+        return None
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        print(f"Error reading trivia file: {error}")
+        return None # None means the file could not be loaded, not that the list is empty
+
+
 def save_questions(questions):
-    data = {"questions":[]} # Initialize a dictionary to store question data
+    data = {"version": 1, "questions":[]} # Initialize a dictionary to store question data
 
     for question in questions: # Iterate over each TriviaQuestion object in the list
         data["questions"].append({
@@ -46,16 +63,21 @@ def save_questions(questions):
             "active": question.active # Add the question active status to the dictionary
         })
     try:
-        with open(DATA_FILE, "w") as file: # Open the JSON file in write mode
-            json.dump(data, file, indent=4) # Write the updated trivia questions to the JSON file with indentation for readability
-            return True # Return True to indicate that saving the trivia questions was successful
-    except (OSError, TypeError) as error: # Catching OSError and TypeError to handle file writing issues
-        print(f"\nError saving trivia data: {error}") # Print an error message if there is an issue writing to the file
-        return False # Return False to indicate that saving the trivia questions failed
+        with open(DATA_FILE, "w", encoding="utf-8") as file:
+            json.dump(data, file, indent=4)
+        return True
+    except (OSError, TypeError) as error:
+        print(f"\nError saving trivia data: {error}")
+        return False
+
+
+# endregion
+
+# region PLAYER STORAGE
 
 def load_players():
     try:
-        with open(PLAYER_FILE, "r") as file: # Open the JSON file in read mode
+        with open(PLAYER_FILE, "r", encoding="utf-8") as file: # Open the JSON file in read mode
             data = json.load(file) # Load the JSON data from the file
             players = [] # Initialize an empty list to store Player objects
 
@@ -68,9 +90,13 @@ def load_players():
             players.append(player) # Add the Player object to the list
         return players # Return the list of Player objects
 
-    except (OSError, json.JSONDecodeError) as error: # Catch errors related to file not found, JSON decoding, or OS errors
-        print(f"\nError reading players file: {error}")
-        return [] # Return an empty list if there is an error reading the file
+    except FileNotFoundError:
+        if save_players([]):
+            return []
+        return None
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        print(f"Error reading players file: {error}")
+        return None # None means the file could not be loaded, not that the list is empty
 
 
 def save_players(players):
@@ -83,23 +109,13 @@ def save_players(players):
             "high_score": player.high_score # Add the player high score to the dictionary
         })
     try:
-        with open(PLAYER_FILE, "w") as file: # Open the JSON file in write mode
-            json.dump(data, file, indent=4) # Write the player data to the JSON file with indentation for readability
-            return True # Return True to indicate that saving the player data was successful
+        with open(PLAYER_FILE, "w", encoding="utf-8") as file:
+            json.dump(data, file, indent=4)
+        return True
+    except (OSError, TypeError) as error:
+        print(f"\nError saving player data: {error}")
+        return False
 
-    except (OSError, TypeError) as error: # Catch OSError to handle file writing issues
-        print(f"\nError saving player data: {error}") # Print an error message if there is an issue writing to the file
-        return False # Return False to indicate that saving the player data failed
-
-def update_high_score(player, score):
-    if score > player.high_score: # Check if the new score is higher than the player's current high score
-        player.high_score = score # Update the player's high score
-        players = load_players() # Load the existing players from storage
-        for i, p in enumerate(players): # Iterate through the list of players to find the current player
-            if p.player_id == player.player_id: # Check if the player IDs match
-                players[i] = player # Update the player's information in the list
-                break
-        save_players(players) # Save the updated list of players to storage
 
 def reset_high_scores(players):
     for player in players: # Iterate over each Player object in the list
@@ -110,19 +126,25 @@ def reset_high_scores(players):
         return False # Return False to indicate that resetting high scores failed
     
 
+# endregion
+
+# region QUIZ HISTORY
+
 def load_quiz_history():
     try:
-        with open(HISTORY_FILE, "r") as file: # Open the JSON file in read mode
+        with open(HISTORY_FILE, "r", encoding="utf-8") as file: # Open the JSON file in read mode
             data = json.load(file) # Load the JSON data from the file
-            return data.get("history", []) # Return the quiz history, defaulting to an empty list if not present
+            history = data.get("history", [])
+            if not isinstance(history, list):
+                raise ValueError("Quiz history must be a list.")
+            return history
     except FileNotFoundError: # Catch FileNotFoundError to handle the case where the file does not exist
-        print("\nQuiz history file not found. Returning empty history.") # Print a message indicating that the file was not found
         return [] # Return an empty list if the file is not found
-    except (OSError, json.JSONDecodeError) as error: #  Catch OSError and JSONDecodeError to handle file reading issues
+    except (OSError, ValueError, AttributeError) as error: # Catch errors when reading or loading the history file
         print(f"\nError reading quiz history file: {error}")
         return None # Return None if there is an error reading the file
 
-def save_quiz_history(player, score, category, difficulty):
+def save_quiz_history(player, score, category, difficulty, question_count=0, category_results=None):
     history = load_quiz_history() # Load the existing quiz history from storage
 
     if history is None: # Check if the loaded history is None, indicating an error occurred and stop trying to save.
@@ -138,16 +160,19 @@ def save_quiz_history(player, score, category, difficulty):
         "player_id": player.player_id, # Store the player ID
         "score": score, # Store the quiz score
         "category": category, # Store the quiz category
-        "difficulty": difficulty # Store the quiz difficulty
+        "difficulty": difficulty, # Store the quiz difficulty
+        "question_count": question_count,
+        "category_results": category_results or {}
     }
 
     history.append(history_entry) # Add the new history entry to the list
 
     try:
-        with open(HISTORY_FILE, "w") as file: # Open the JSON file in write mode
-            json.dump({"history": history}, file, indent=4) # Write the updated quiz history to the JSON file with indentation for readability
-            return True # Return True to indicate that saving the quiz history was successful
+        with open(HISTORY_FILE, "w", encoding="utf-8") as file:
+            json.dump({"history": history}, file, indent=4)
+        return True
+    except (OSError, TypeError) as error:
+        print(f"\nError saving quiz history: {error}")
+        return False
 
-    except (OSError) as error: # Catch OSError and TypeError to handle file writing issues
-        print(f"\nError saving quiz history: {error}") # Print an error message if there is an issue writing to the file
-        return False # Return False to indicate that saving the quiz history failed
+# endregion
